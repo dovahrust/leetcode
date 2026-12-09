@@ -1,38 +1,40 @@
-typedef ptrdiff_t isize;
-
-static inline int calc_sum(const int* nums, const isize len)
-{
+static inline int calc_sum(const int *restrict nums, const size_t len) {
     int sum = 0;
-    for (isize i = 0; i < len; i += 1) {
+    for (size_t i = 0; i < len; i += 1) {
         assert(nums[i] >= 0 && INT_MAX - sum >= nums[i]);
         sum += nums[i];
     }
     return sum;
 }
 
-bool canPartition(int* nums, int nums_size)
-{
-    const isize len = nums_size;
+bool canPartition(const int *restrict nums, const int len) {
     assert(nums != NULL && len > 0);
     const int sum = calc_sum(nums, len);
+
     if ((sum & 1) == 1) { return false; }
 
-    const int target = sum / 2;
-    bool* dp = calloc((size_t)target + 1, sizeof(*dp));
+    const int half = sum / 2;
+    int max_num = 0;
+
+    for (int i = 0; i < len; i += 1) { max_num = MAX(max_num, nums[i]); }
+
+    // max_num > half can't fit in either side (all nums are positive).
+    if (max_num > half) { return false; }
+
+    // sum == 2*half, so if max_num == half the rest sums to half too
+    if (max_num == half) { return true; }
+
+    
+    bool *restrict dp = calloc((size_t)half + 1, sizeof(*dp));
     assert(dp != NULL);
-    dp[target] = true;
+    dp[half] = true;
     bool res = false;
 
-    for (isize i = len - 1; i >= 0; i -= 1) {
+    for (int i = 0; i < len; i += 1) {
         const int num = nums[i];
 
-        if (num > target) {
-            // all nums are positive, so this num cant be use in any subsets
-            goto cleanup; 
-        }
-
-        for (isize j = 0; j <= target - num; j += 1) {
-            dp[j] = dp[j] | dp[j + num];
+        for (int j = 0; j <= half - num; j += 1) {
+            dp[j] |= dp[j + num];
         }
 
         if (dp[0]) {
