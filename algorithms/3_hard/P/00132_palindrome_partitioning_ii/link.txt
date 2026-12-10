@@ -1,0 +1,22 @@
+impl Solution {
+    pub fn min_cut(s: String) -> i32 {
+        assert!(!s.is_empty());
+
+        let b = s.as_bytes();
+        let len = b.len() as isize;
+        let mut cnts = vec![usize::MAX; (len + 1) as usize];
+        cnts[len as usize] = 0;
+
+        for i in (0..len).rev() {
+            for (mut lo, mut hi) in [(i, i), (i, i + 1)] {
+                while lo >= 0 && hi < len && b[lo as usize] == b[hi as usize] {
+                    cnts[lo as usize] = cnts[lo as usize].min(1 + cnts[(hi + 1) as usize]);
+                    lo -= 1;
+                    hi += 1;
+                }
+            }
+        }
+
+        (cnts[0] - 1).try_into().unwrap()
+    }
+}
