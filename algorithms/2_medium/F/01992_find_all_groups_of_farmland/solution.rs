@@ -1,30 +1,26 @@
 impl Solution {
-    pub fn find_farmland(mut land: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+    pub fn find_farmland(land: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
         let rows = land.len();
         let cols = land[0].len();
+        let mut parents: Vec<(i32, i32)> = vec![(-1, -1); rows * cols];
         let mut res: Vec<Vec<i32>> = Vec::new();
 
-        for i_st in 0..rows {
-            for j_st in 0..cols {
-                if land[i_st][j_st] == 1 {
-                    let mut i_en = i_st;
-                    let mut j_en = j_st;
-
-                    while i_en + 1 < rows && land[i_en + 1][j_st] == 1 {
-                        i_en += 1;
+        for i in 0..rows {
+            for j in 0..cols {
+                if land[i][j] == 1 {
+                    if i > 0 && land[i - 1][j] == 1 {
+                        parents[i * cols + j] = parents[(i - 1) * cols + j];
+                    } else if j > 0 && land[i][j - 1] == 1 {
+                        parents[i * cols + j] = parents[i * cols + j - 1];
+                    } else {
+                        parents[i * cols + j] = (i as i32, j as i32);
                     }
 
-                    while j_en + 1 < cols && land[i_st][j_en + 1] == 1 {
-                        j_en += 1;
+                    if (i +  1 == rows || land[i + 1][j] == 0) &&
+                       (j +  1 == cols || land[i][j + 1] == 0) {
+                        let (pi, pj) = parents[i * cols + j];
+                        res.push(vec![pi, pj, i as i32, j as i32]);
                     }
-
-                    for i in i_st..=i_en {
-                        for j in j_st..=j_en {
-                            land[i][j] = 0;
-                        }
-                    }
-
-                    res.push(vec![i_st as i32, j_st as i32, i_en as i32, j_en as i32]);
                 }
             }
         }
