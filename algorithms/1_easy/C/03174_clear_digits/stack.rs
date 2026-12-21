@@ -1,18 +1,22 @@
 impl Solution {
     pub fn clear_digits(s: String) -> String {
-        let mut stack: Vec<u8> = Vec::new();
+        let mut bytes = s.into_bytes();
+        let len = bytes.len();
+        let mut stack_len: usize = 0;
 
-        for byte in s.as_bytes().iter() {
-            if let Some(top) = stack.last() && (
-                (*byte >= b'0' && *byte <= b'9') &&
-                !(*top >= b'0' && *top <= b'9')
-            ) {
-                stack.pop();
+        for i in 0..len {
+            if stack_len == 0 ||
+                (bytes[stack_len - 1] >= b'0' && bytes[stack_len - 1] <= b'9') ||
+                (!(bytes[i] >= b'0' && bytes[i] <= b'9'))
+            {
+                bytes[stack_len] = bytes[i];
+                stack_len += 1;
             } else {
-                stack.push(*byte);
+                stack_len -= 1;
             }
         }
 
-        String::from_utf8(stack).unwrap()
+        bytes.truncate(stack_len);
+        String::from_utf8(bytes).unwrap()
     }
 }

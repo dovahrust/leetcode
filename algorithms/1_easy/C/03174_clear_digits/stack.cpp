@@ -1,9 +1,10 @@
 class Solution {
 public:
-    string clearDigits(string s) {
-        string stack{};
+    static string clearDigits(const string& s) {
+        string stack;
+        stack.reserve(s.size());
 
-        for (const char& ch : s) {
+        for (const char ch : s) {
             if (
                 !stack.empty() && 
                 (ch >= '0' && ch <= '9') &&
