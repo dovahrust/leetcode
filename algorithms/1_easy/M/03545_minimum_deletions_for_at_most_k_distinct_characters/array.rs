@@ -1,10 +1,15 @@
 impl Solution {
     pub fn min_deletion(s: String, k: i32) -> i32 {
-       let mut freqs = [0_i32; 26];
+        if k >= 256 { return 0; }
 
-        s.as_bytes().iter().for_each(|byte| freqs[(*byte - b'a') as usize] += 1);
+        if k <= 0 { return s.len().try_into().unwrap(); }
+
+        let mut freqs: [usize; 256] = [0; 256];
+
+        s.as_bytes().iter().for_each(|&b| freqs[b as usize] += 1);
+
         freqs.sort_unstable_by(|a, b| b.cmp(&a));
 
-        freqs[k as usize..].iter().sum::<i32>()
+        freqs[(k as usize)..].iter().sum::<usize>().try_into().unwrap()
     }
 }

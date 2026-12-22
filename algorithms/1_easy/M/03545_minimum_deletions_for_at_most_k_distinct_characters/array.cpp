@@ -1,14 +1,20 @@
 class Solution {
 public:
-    int minDeletion(string s, int k) {
-        array<int, 26> freqs{};
+    static int minDeletion(const string& s, const int k) {
+        if (k >= 256) { return 0; }
 
-        for (const char &ch: s) {
-            freqs[static_cast<size_t>(ch - 'a')] += 1;
+        if (k <= 0) { return static_cast<int>(s.size()); }
+
+        size_t freqs[256] = { 0 };
+
+        for (const char ch : s) {
+            freqs[static_cast<size_t>(ch)] += 1;
         }
 
-        sort(freqs.rbegin(), freqs.rend());
+        sort(freqs, freqs + 256, [](const size_t a, const size_t b) {
+            return a > b;
+        });
 
-        return reduce(freqs.begin() + static_cast<size_t>(k), freqs.end(), 0);
+        return reduce(freqs + static_cast<size_t>(k), freqs + 256, 0);
     }
 };
